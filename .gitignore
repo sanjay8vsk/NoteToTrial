@@ -1,0 +1,45 @@
+# --- Python build artifacts ---
+__pycache__/
+*.py[cod]
+*.so
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# --- Virtual environments ---
+.venv/
+venv/
+
+# --- Test, lint and coverage caches ---
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# --- Notebooks ---
+.ipynb_checkpoints/
+
+# --- Secrets and local settings: never commit ---
+.env
+.env.*
+!.env.example
+
+# --- Local data: never commit data, not even synthetic data ---
+# Ignore everything under data/, at any depth, including files and folders added later.
+# Only data/README.md and the empty .gitkeep placeholders (which keep the folders in git)
+# are allowed back in. Small hand-made test fixtures belong in tests/fixtures/ instead.
+/data/**
+# Let git look inside data's subfolders, so the .gitkeep exception below can apply.
+# (Git never re-includes a file whose parent folder is ignored.)
+!/data/**/
+!/data/README.md
+!/data/**/.gitkeep
+
+# --- Editors and OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store

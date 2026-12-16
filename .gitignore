@@ -38,6 +38,9 @@ htmlcov/
 !/data/README.md
 !/data/**/.gitkeep
 
+# --- Downloaded tools (large binaries such as the Synthea JAR): never commit ---
+/tools/
+
 # --- Editors and OS ---
 .vscode/
 .idea/

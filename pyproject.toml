@@ -21,9 +21,13 @@ classifiers = [
     # PyPI rejects any package with a "Private ::" classifier, which prevents accidental uploads.
     "Private :: Do Not Upload",
 ]
-# Runtime dependencies. Empty for now: each milestone adds what it needs
+# Runtime dependencies. Each milestone adds only what it needs
 # (spaCy/medspaCy in milestone 3, the Neo4j driver in 8, FastAPI in 9).
-dependencies = []
+dependencies = [
+    # Typed, validated, immutable data models (milestone 2). FastAPI builds on it later.
+    # "<3" guards against breaking changes in a future major version.
+    "pydantic>=2,<3",
+]
 
 [project.optional-dependencies]
 # Development tools, installed with: python -m pip install -e ".[dev]"
@@ -43,6 +47,9 @@ testpaths = ["tests"]
 # -ra: summarize skipped/failed tests at the end.
 # --strict-markers / --strict-config: turn typos in test markers or settings into errors.
 addopts = ["-ra", "--strict-markers", "--strict-config"]
+markers = [
+    "local_data: needs the generated Synthea dataset in data/raw/synthea/ (skipped when absent)",
+]
 
 [tool.ruff]
 line-length = 100

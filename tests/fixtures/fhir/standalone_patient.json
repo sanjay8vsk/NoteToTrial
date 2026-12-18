@@ -1,0 +1,6 @@
+{
+  "resourceType": "Patient",
+  "id": "fixture-patient-c",
+  "gender": "unknown",
+  "deceasedBoolean": false
+}

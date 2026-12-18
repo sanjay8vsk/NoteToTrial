@@ -1,0 +1,65 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:fixture-patient-b",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "fixture-patient-b",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-birthsex",
+            "valueCode": "M"
+          }
+        ],
+        "name": [{ "family": "FAKE-FAMILY-NAME", "given": ["FAKE-GIVEN-NAME"] }],
+        "gender": "male",
+        "birthDate": "1940-02-29",
+        "deceasedDateTime": "2019-06-30T14:00:00+02:00"
+      },
+      "request": { "method": "POST", "url": "Patient" }
+    },
+    {
+      "fullUrl": "urn:uuid:fixture-note-b1",
+      "resource": {
+        "resourceType": "DocumentReference",
+        "id": "fixture-note-b1",
+        "status": "superseded",
+        "subject": { "reference": "Patient/fixture-patient-b" },
+        "date": "2019-01-10T08:00:00-05:00",
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain; charset=utf-8",
+              "data": "CkZpY3Rpb25hbCBub3RlIGZvciBhIGRlY2Vhc2VkIHRlc3QgcGF0aWVudC4K"
+            }
+          }
+        ],
+        "context": {
+          "encounter": [{ "reference": "urn:uuid:fixture-encounter-b1" }]
+        }
+      },
+      "request": { "method": "POST", "url": "DocumentReference" }
+    },
+    {
+      "fullUrl": "urn:uuid:fixture-note-b2",
+      "resource": {
+        "resourceType": "DocumentReference",
+        "id": "fixture-note-b2",
+        "status": "entered-in-error",
+        "subject": { "reference": "urn:uuid:fixture-patient-b" },
+        "date": "2019-02-01T08:00:00+00:00",
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain; charset=utf-8",
+              "data": "VGhpcyBub3RlIHdhcyBlbnRlcmVkIGluIGVycm9yLgo="
+            }
+          }
+        ]
+      },
+      "request": { "method": "POST", "url": "DocumentReference" }
+    }
+  ]
+}

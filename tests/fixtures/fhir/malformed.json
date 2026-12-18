@@ -1,0 +1,5 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    { "resource": { "resourceType": "Patient", "id": "fixture-patient-z"

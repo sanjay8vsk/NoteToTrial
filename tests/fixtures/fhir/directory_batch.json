@@ -1,0 +1,24 @@
+{
+  "resourceType": "Bundle",
+  "type": "batch",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:fixture-organization-1",
+      "resource": {
+        "resourceType": "Organization",
+        "id": "fixture-organization-1",
+        "name": "FAKE-ORGANIZATION-NAME"
+      },
+      "request": { "method": "POST", "url": "Organization" }
+    },
+    {
+      "fullUrl": "urn:uuid:fixture-practitioner-1",
+      "resource": {
+        "resourceType": "Practitioner",
+        "id": "fixture-practitioner-1",
+        "name": [{ "family": "FAKE-FAMILY-NAME", "given": ["FAKE-GIVEN-NAME"] }]
+      },
+      "request": { "method": "POST", "url": "Practitioner" }
+    }
+  ]
+}

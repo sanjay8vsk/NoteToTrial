@@ -7,8 +7,8 @@ evaluation.
 | # | Milestone | Status |
 |---|---|---|
 | 1 | Project foundation | Done |
-| 2 | Synthetic data and ingestion | Next |
-| 3 | Clinical NLP extraction | Planned |
+| 2 | Synthetic data and ingestion | Done |
+| 3 | Clinical NLP extraction | Next |
 | 4 | Normalization | Planned |
 | 5 | Trial ingestion | Planned |
 | 6 | Criteria parsing | Planned |
@@ -31,16 +31,24 @@ evaluation.
 
 ## 2. Synthetic data and ingestion
 
-**Goal:** a small, reproducible synthetic cohort in `data/raw/`.
+**Goal:** a small, reproducible synthetic cohort in `data/raw/`, and its patients and clinical
+notes loaded into validated data models.
 
-- Steps to run Synthea locally (needs Java) with a fixed random seed and a small population
-- A loader for Synthea's FHIR R4 output: patients, conditions, medications, observations and any
-  clinical notes
-- `Patient` and `Note` models; every raw document gets a stable ID and a SHA-256 hash
-- Synthea's structured records are kept as *ground truth* for measuring extraction later
+- `scripts/generate_synthea.sh`: runs Synthea with fixed seeds and dates, on one thread and in
+  UTC, so every machine produces the same 20 patients
+- `Patient` and `Note` models (Pydantic, immutable and strict), with deterministic IDs, a SHA-256
+  of each note's exact text, and provenance back to the source file and entry
+- A read-only FHIR R4 loader for patients and clinical notes (`DocumentReference`), which reports
+  every problem it finds instead of skipping data silently
+- `python -m notetotrial.ingestion`: a read-only summary of a load
 
-**Done when:** one command produces the same cohort every time, and loader tests pass on a tiny
-hand-made fixture in `tests/fixtures/`.
+**Scope change:** loading Synthea's structured conditions, medications and observations, planned
+here as *ground truth*, moved to milestone 4. Nothing uses them before normalization measures its
+mappings against them, and keeping them out made this milestone smaller and easier to review.
+
+**Done when:** one command produces the same cohort every time; loader tests pass on small
+hand-made fixtures in `tests/fixtures/`; and the local dataset loads with no errors
+(`pytest -m local_data`).
 
 ## 3. Clinical NLP extraction
 
@@ -60,6 +68,8 @@ text in the raw note.
 
 **Goal:** map extracted mentions to standard codes.
 
+- Load Synthea's structured conditions, medications and observations from FHIR as *ground truth*
+  (moved here from milestone 2), with the same provenance rules as notes
 - SNOMED CT for conditions, RxNorm for medications, LOINC for lab tests, where possible
 - Start from a local lookup built from the codes Synthea already uses
 - Unmapped mentions are kept with an empty code, never dropped

@@ -4,4 +4,4 @@ A research and portfolio project. It is not a clinically validated medical
 product and works only with synthetic data.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

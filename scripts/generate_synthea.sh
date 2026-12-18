@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
 # Generate the NoteToTrial synthetic patient cohort with Synthea.
 #
-# Usage (from anywhere):  scripts/generate_synthea.sh
+# Usage (from anywhere):  scripts/generate_synthea.sh [OUTPUT_DIR]
+#
+#   OUTPUT_DIR defaults to data/raw/synthea (git-ignored). Pass another, empty folder (for example
+#   a temporary one) to generate a fresh copy for checking without touching the existing dataset.
+#   A relative OUTPUT_DIR is taken relative to the folder you run the script from.
 #
 # What it does:
 #   1. Checks that Java 17 or newer is installed.
-#   2. Refuses to run if data/raw/synthea/ already holds data (raw data is never modified).
+#   2. Refuses to run if OUTPUT_DIR already holds data (raw data is never modified).
 #   3. Downloads the pinned Synthea release JAR from the official GitHub release into
 #      tools/synthea/<version>/ (git-ignored), unless it's already there.
 #   4. Verifies the JAR's SHA-256 checksum against the digest GitHub publishes.
-#   5. Generates the cohort into data/raw/synthea/ (git-ignored).
+#   5. Generates the cohort into OUTPUT_DIR.
 #
-# Same Synthea version + same settings below = the same patients, whatever day you run it.
-# To regenerate, delete data/raw/synthea/ yourself first.
+# Same Synthea version + same settings below = the same patients, whatever day you run it and
+# whatever your computer's timezone. To regenerate in place, delete data/raw/synthea/ yourself first.
 #
 # Every generated patient is fictional. This is not real patient data.
 
@@ -29,9 +33,17 @@ CLINICIAN_SEED=42    # random seed for the doctors and hospitals assigned to the
 SIM_DATE=20260101    # simulation "today" (YYYYMMDD): both reference date (-r) and end date (-e)
 STATE="Massachusetts"  # Synthea's default state, stated explicitly
 
-# ---- Paths, relative to the repository root ----
+# ---- Paths. JAR is relative to the repository root. ----
 JAR="tools/synthea/${SYNTHEA_VERSION}/synthea-with-dependencies.jar"
-OUTPUT_DIR="data/raw/synthea"
+DEFAULT_OUTPUT_DIR="data/raw/synthea"
+(($# <= 1)) || { echo "usage: $0 [OUTPUT_DIR]" >&2; exit 2; }
+if [[ $# -eq 0 ]]; then
+  OUTPUT_DIR="$DEFAULT_OUTPUT_DIR"
+elif [[ "$1" = /* ]]; then
+  OUTPUT_DIR="$1"
+else
+  OUTPUT_DIR="${PWD}/$1"   # relative to where the script was run from, fixed before the cd below
+fi
 
 die() {
   echo "error: $*" >&2
@@ -83,8 +95,12 @@ echo "Synthea ${SYNTHEA_VERSION} JAR checksum verified."
 #   thread_pool_size=1 : one simulation thread. With several threads (the default), FHIR output is
 #              still identical, but CSV row order and some billing values (claim transaction IDs,
 #              payment methods, payer revenue totals) depend on which thread finishes first.
+#   -Duser.timezone=UTC : Synthea writes dates and times in the JVM's timezone, which defaults to
+#              the computer's. Without this, the same command on machines in different timezones
+#              gives different timestamps, different dates inside some notes, different note IDs,
+#              and can even change a patient's history (see data/README.md).
 CMD=(
-  java -jar "$JAR"
+  java -Duser.timezone=UTC -jar "$JAR"
   -p "$POPULATION"
   -s "$SEED"
   -cs "$CLINICIAN_SEED"
@@ -101,4 +117,4 @@ echo "Running: ${CMD[*]}"
 "${CMD[@]}"
 
 echo
-echo "Done. Synthetic cohort written to ${OUTPUT_DIR}/ (git-ignored; never commit it)."
+echo "Done. Synthetic cohort written to ${OUTPUT_DIR}/. Never commit generated patient data."

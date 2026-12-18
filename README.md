@@ -11,15 +11,15 @@ from [ClinicalTrials.gov](https://clinicaltrials.gov/). Each eligibility decisio
 
 ## Status
 
-**Milestone 2 of 11 (synthetic data and ingestion) is in progress.**
+**Milestones 1 and 2 of 11 are done. Next: milestone 3, clinical NLP extraction.**
 
-- Done: milestone 1, the project foundation (package skeleton, tooling, tests, docs).
-- Done: reproducible generation of 20 synthetic patients with Synthea. Run
-  `scripts/generate_synthea.sh` (needs Java 17 or newer); details in [data/README.md](data/README.md).
-- Still to do: the loader for Synthea's FHIR output, and the `Patient` and `Note` data models.
+- Milestone 1: the project foundation (package skeleton, tooling, tests, docs).
+- Milestone 2: reproducible generation of 20 synthetic patients with Synthea, `Patient` and `Note`
+  data models, and a read-only loader that reads patients and their 967 clinical notes from
+  Synthea's FHIR output with full provenance.
 
-No pipeline features exist yet: nothing reads, extracts from or evaluates the generated data so
-far. See [docs/roadmap.md](docs/roadmap.md).
+Nothing extracts facts from the notes or evaluates eligibility yet. See
+[docs/roadmap.md](docs/roadmap.md).
 
 ## Principles
 
@@ -71,14 +71,37 @@ Notes:
   without reinstalling. Reinstall only when `pyproject.toml` changes.
 - `[dev]` adds the tools listed under `dev` in `pyproject.toml` (pytest, ruff).
 
+## Synthetic data
+
+```bash
+scripts/generate_synthea.sh       # 20 synthetic patients into data/raw/synthea/ (needs Java 17+)
+python -m notetotrial.ingestion   # read-only summary: files, patients, notes, issues
+pytest -m local_data              # exact checks against the generated dataset
+```
+
+Without the generated data, `pytest` skips the `local_data` tests and everything else still runs.
+In Python:
+
+```python
+from notetotrial.ingestion import load_fhir_directory
+
+result = load_fhir_directory("data/raw/synthea/fhir")
+patient = result.patients[0]
+notes = result.notes_for(patient.patient_id)  # this patient's notes, oldest first
+print(notes[0].text)  # the note text, exactly as in the source
+```
+
+Details, including how the data was generated and how to replace it safely, are in
+[data/README.md](data/README.md).
+
 ## Project layout
 
 ```
 NoteToTrial/
 ├── pyproject.toml        package metadata, dependencies, pytest and ruff settings
 ├── src/notetotrial/      the Python package (subpackages stay empty until their milestone)
-│   ├── models/           shared data models: notes, facts, evidence     (milestone 2, to do)
-│   ├── ingestion/        load synthetic patients and notes              (milestone 2, to do)
+│   ├── models/           data models: patients, notes, provenance       (milestone 2)
+│   ├── ingestion/        read-only loader for patients and notes        (milestone 2)
 │   ├── nlp/              extract clinical facts from notes              (milestone 3)
 │   ├── normalization/    map facts to standard medical codes            (milestone 4)
 │   ├── trials/           fetch trials and parse their criteria          (milestones 5–6)
@@ -86,6 +109,7 @@ NoteToTrial/
 │   ├── graph/            Neo4j knowledge graph                          (milestone 8)
 │   └── api/              FastAPI web service                            (milestone 9)
 ├── tests/                pytest tests
+│   └── fixtures/         small hand-written, fictional test files
 ├── scripts/              helper scripts: generate_synthea.sh makes the synthetic patients
 ├── tools/                downloaded programs such as the Synthea JAR, never committed
 ├── data/                 local data, never committed (see data/README.md)
